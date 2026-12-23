@@ -1,6 +1,9 @@
 package com.donkersloot.utils;
 
+import org.junit.Test;
+
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
@@ -10,11 +13,13 @@ import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.stream.Stream;
 
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
 public class FileSorterTest {
 
-    public static void main(String[] args) throws Exception {
-        System.out.println("Starting FileSorter automated tests...");
-
+    @Test
+    public void sortsFilesIntoYearMonthFoldersBasedOnLastModified() throws Exception {
         Path tempDir = Files.createTempDirectory("file-sorter-test");
         try {
             Path inputDir = tempDir.resolve("input");
@@ -24,35 +29,36 @@ public class FileSorterTest {
 
             // Create test file 1: Jan 15, 2024
             Path file1 = inputDir.resolve("test1.txt");
-            Files.writeString(file1, "Test content 1");
+            Files.write(file1, "Test content 1".getBytes(StandardCharsets.UTF_8));
             setLastModified(file1, 2024, 1, 15);
 
             // Create test file 2: March 10, 2025
             Path file2 = inputDir.resolve("test2.txt");
-            Files.writeString(file2, "Test content 2");
+            Files.write(file2, "Test content 2".getBytes(StandardCharsets.UTF_8));
             setLastModified(file2, 2025, 3, 10);
 
             // Create test file 3 in a subdirectory: Feb 20, 2025
             Path subDir = inputDir.resolve("sub");
             Files.createDirectories(subDir);
             Path file3 = subDir.resolve("test3.txt");
-            Files.writeString(file3, "Test content 3");
+            Files.write(file3, "Test content 3".getBytes(StandardCharsets.UTF_8));
             setLastModified(file3, 2025, 2, 20);
 
             // Run the main program
             FileSorter.main(new String[]{inputDir.toString(), outputDir.toString()});
 
             // Verify files were moved to correct locations
-            assertFileExists(outputDir.resolve("2024").resolve("01").resolve("test1.txt"));
-            assertFileExists(outputDir.resolve("2025").resolve("03").resolve("test2.txt"));
-            assertFileExists(outputDir.resolve("2025").resolve("02").resolve("test3.txt"));
+            assertTrue("Expected file not found in 2024/01",
+                    Files.exists(outputDir.resolve("2024").resolve("01").resolve("test1.txt")));
+            assertTrue("Expected file not found in 2025/03",
+                    Files.exists(outputDir.resolve("2025").resolve("03").resolve("test2.txt")));
+            assertTrue("Expected file not found in 2025/02",
+                    Files.exists(outputDir.resolve("2025").resolve("02").resolve("test3.txt")));
 
             // Verify input files were removed (moved)
-            assertFileDoesNotExist(file1);
-            assertFileDoesNotExist(file2);
-            assertFileDoesNotExist(file3);
-
-            System.out.println("All tests passed successfully!");
+            assertFalse("File should have been moved out of the input directory", Files.exists(file1));
+            assertFalse("File should have been moved out of the input directory", Files.exists(file2));
+            assertFalse("File should have been moved out of the input directory", Files.exists(file3));
 
         } finally {
             // Clean up
@@ -67,18 +73,6 @@ public class FileSorterTest {
         LocalDateTime ldt = LocalDateTime.of(year, month, day, 12, 0);
         Instant instant = ldt.atZone(ZoneId.systemDefault()).toInstant();
         Files.setLastModifiedTime(file, FileTime.from(instant));
-    }
-
-    private static void assertFileExists(Path file) {
-        if (!Files.exists(file)) {
-            throw new AssertionError("Test failed: Expected file does not exist at " + file);
-        }
-    }
-
-    private static void assertFileDoesNotExist(Path file) {
-        if (Files.exists(file)) {
-            throw new AssertionError("Test failed: File should have been moved but still exists at " + file);
-        }
     }
 
     private static void deleteFileSilently(Path path) {

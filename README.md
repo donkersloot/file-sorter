@@ -11,48 +11,49 @@ A Java utility program that recursively sorts files from an input directory into
 
 ## Prerequisites
 
-- Java Development Kit (JDK) 8 or later must be installed on your machine.
+- **To run a release:** Java Runtime Environment (JRE) 8 or later.
+- **To build from source:** Java Development Kit (JDK) 8 or later, and Apache Maven 3.6 or later.
 
 ---
 
-## Option 1: Build and Run (Standard)
+## Option 1: Use a Release (Recommended)
 
-If you are inside the `file sorter` directory containing the `src` folder, you can compile the program using the `javac` command:
+Download the latest `file-sorter-<version>.jar` from the [Releases page](https://github.com/donkersloot/file-sorter/releases), then run the program by passing in the input directory and output directory as arguments:
 
-```powershell
-javac -d . src\com\donkersloot\utils\FileSorter.java
+```bash
+java -jar file-sorter-1.0.0.jar <path_to_input_dir> <path_to_output_dir>
 ```
 
-This compiles the source code and produces the necessary `.class` files in the correct directory format: `.\com\donkersloot\utils\FileSorter.class`.
+The release JAR is fully self-contained: it has no external dependencies and runs on any Java 8+ runtime.
+
+---
+
+## Option 2: Build from Source
+
+From the root of the repository (the folder containing `pom.xml`), build the project with Maven:
+
+```bash
+mvn clean package
+```
+
+This compiles the source, runs the automated tests, and produces the executable JAR at `target/file-sorter-1.0.0.jar`.
 
 After building, run the program via the command line by passing in the input directory and output directory as arguments:
 
-```powershell
-java com.donkersloot.utils.FileSorter <path_to_input_dir> <path_to_output_dir>
+```bash
+java -jar target/file-sorter-1.0.0.jar <path_to_input_dir> <path_to_output_dir>
 ```
 
 ---
 
-## Option 2: Build and Run (Executable JAR)
+## Running Automated Tests
 
-Alternatively, you can package the program into a standalone executable JAR file.
+The project includes an automated test suite (JUnit 4) that verifies the file sorting behavior by creating temporary files with specific modified dates, running the program, and checking the output directory structure.
 
-**1. Compile the Java source file:**
-   ```powershell
-   javac -d . src\com\donkersloot\utils\FileSorter.java
-   ```
+To run the tests:
 
-**2. Package the compiled classes into an executable JAR file**, specifying the main class:
-   ```powershell
-   jar cfe FileSorter.jar com.donkersloot.utils.FileSorter com\donkersloot\utils\FileSorter.class
-   ```
-
-This will create a `FileSorter.jar` file in your current directory.
-
-After building the JAR file, run the program via the command line:
-
-```powershell
-java -jar FileSorter.jar <path_to_input_dir> <path_to_output_dir>
+```bash
+mvn test
 ```
 
 ---
@@ -61,13 +62,11 @@ java -jar FileSorter.jar <path_to_input_dir> <path_to_output_dir>
 
 Assuming you have `input` and `output` folders in the same directory:
 
-```powershell
-java -jar FileSorter.jar input output
+```bash
+java -jar file-sorter-1.0.0.jar input output
 ```
 
-*(Or simply `java com.donkersloot.utils.FileSorter input output` if not using the JAR)*
-
-Output directory structure will look like: 
+Output directory structure will look like:
 ```text
 output/
   ├── 2026/
@@ -83,18 +82,6 @@ output/
 
 ---
 
-## Running Automated Tests
+## How Releases Are Built
 
-The project includes an automated test script that verifies the file sorting behavior by creating temporary files with specific modified dates, running the program, and checking the output directory structure.
-
-To run the tests from the root of the project, first compile the source and test files:
-
-```bash
-javac -d . src/com/donkersloot/utils/FileSorter.java src/com/donkersloot/utils/FileSorterTest.java
-```
-
-Then, run the compiled test class:
-
-```bash
-java com.donkersloot.utils.FileSorterTest
-```
+Releases are built automatically by GitHub Actions. Pushing a version tag (e.g., `v1.0.0`) triggers the [release workflow](.github/workflows/release.yml), which compiles the project with JDK 8, runs the test suite, and attaches the resulting `file-sorter-<version>.jar` to a new GitHub Release. A [CI workflow](.github/workflows/ci.yml) additionally builds and tests every push to `main` and every pull request.
