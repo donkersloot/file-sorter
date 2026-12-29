@@ -8,6 +8,7 @@ A Java utility program that recursively sorts files from an input directory into
 - Extracts the "last modified" timestamp of each file.
 - Moves the file to `[output_dir]/YYYY/MM/filename` based on the file timestamp.
 - Safely skips moving a file if another file with the same name already exists in the target structure, writing an explanation to the terminal.
+- Reports its version at startup and supports a standalone `--version` / `-v` flag.
 
 ## Prerequisites
 
@@ -84,4 +85,27 @@ output/
 
 ## How Releases Are Built
 
-Releases are built automatically by GitHub Actions. Pushing a version tag (e.g., `v1.0.0`) triggers the [release workflow](.github/workflows/release.yml), which compiles the project with JDK 8, runs the test suite, and attaches the resulting `file-sorter-<version>.jar` to a new GitHub Release. A [CI workflow](.github/workflows/ci.yml) additionally builds and tests every push to `main` and every pull request.
+Releases are built automatically by GitHub Actions. Pushing a version tag (e.g., `v1.0.0`) triggers the [release workflow](.github/workflows/release.yml), which verifies that the tag is valid semver and matches the pom version, compiles the project with JDK 8, runs the test suite, and attaches the resulting `file-sorter-<version>.jar` to a new GitHub Release. A [CI workflow](.github/workflows/ci.yml) additionally builds and tests every push to `main` and every pull request, and verifies that the pom version is valid semver.
+
+## Versioning and Releases
+
+This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) with `v`-prefixed tags (`vMAJOR.MINOR.PATCH`). The CLI and output layout are part of the public interface, so changes follow the same rules:
+
+| Bump | When |
+| --- | --- |
+| **MAJOR** | Breaking changes: removing/renaming CLI arguments, changing the `YYYY/MM` output directory layout, behavior changes that break existing user workflows |
+| **MINOR** | Backward-compatible additions: new CLI options (e.g. `--version`), new sorting modes |
+| **PATCH** | Bug fixes, validation improvements, docs, CI |
+
+### Cutting a release
+
+1. Merge the changes to `main`.
+2. Bump `<version>` in `pom.xml` on `main`.
+3. Tag that commit and push:
+
+   ```bash
+   git tag -a vX.Y.Z -m "vX.Y.Z"
+   git push origin vX.Y.Z
+   ```
+
+4. The release workflow verifies the tag is valid semver and matches the pom version, builds, runs the tests, and attaches `file-sorter-X.Y.Z.jar` to a new GitHub Release.

@@ -37,6 +37,7 @@
                     <archive>
                         <manifest>
                             <mainClass>com.donkersloot.utils.FileSorter</mainClass>
+                            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
                         </manifest>
                     </archive>
                 </configuration>
